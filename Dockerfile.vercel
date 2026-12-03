@@ -1,0 +1,31 @@
+# Vercel Container Runtime Dockerfile for FinSight Streamlit Intelligence Platform
+# Vercel detects Dockerfile.vercel at the repository root and deploys it as an
+# autoscaling, WebSocket-capable Fluid Compute container function on port 80 / $PORT.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    STREAMLIT_SERVER_HEADLESS=true \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
+WORKDIR /app
+
+# Install lean production runtime dependencies first for optimal layer caching
+COPY requirements-deploy.txt ./
+RUN pip install --no-cache-dir -r requirements-deploy.txt
+
+# Copy only files needed at runtime by the 8-page Streamlit application
+COPY .streamlit ./.streamlit
+COPY config ./config
+COPY app ./app
+COPY app_pages ./app_pages
+COPY src ./src
+COPY sql ./sql
+COPY data/processed ./data/processed
+COPY excel/FinSight_Financial_Intelligence_Workbook.xlsx ./excel/FinSight_Financial_Intelligence_Workbook.xlsx
+COPY streamlit_app.py ./streamlit_app.py
+
+EXPOSE 80
+
+CMD ["sh", "-c", "exec streamlit run streamlit_app.py --server.port=${PORT:-80} --server.address=0.0.0.0 --server.headless=true --server.enableCORS=false --server.enableXsrfProtection=false --browser.gatherUsageStats=false"]

@@ -1,0 +1,25 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets & local tool configs
+.env
+.streamlit/secrets.toml
+.vercel/
+
+# Large regenerable local DB binary (rebuilt in ~2s via src/database/load_database.py)
+data/finsight_local.duckdb
+data/finsight_local.duckdb.wal
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+~$*.xlsx

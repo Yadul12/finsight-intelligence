@@ -1,0 +1,11 @@
+category_id,category_name,category_group,is_essential,typical_monthly_budget_pct,outlier_legit_threshold,error_ceiling_amount,is_synthetic
+CAT-01,Housing & Rent,Essential,True,34.0,5000.0,15000.0,True
+CAT-02,Groceries,Essential,True,14.0,2100.0,5000.0,True
+CAT-03,Utilities & Bills,Essential,True,7.0,1200.0,3500.0,True
+CAT-04,Transportation,Essential,True,7.0,1800.0,5500.0,True
+CAT-05,Healthcare & Insurance,Essential,True,7.0,2500.0,18000.0,True
+CAT-06,Dining & Coffee,Discretionary,False,8.0,1650.0,4000.0,True
+CAT-07,Shopping & Retail,Discretionary,False,10.0,2800.0,12000.0,True
+CAT-08,Entertainment & Subscriptions,Discretionary,False,4.0,1300.0,3500.0,True
+CAT-09,Travel & Leisure,Discretionary,False,5.0,3500.0,20000.0,True
+CAT-10,Education & Personal Growth,Financial Investment,False,4.0,2400.0,15000.0,True

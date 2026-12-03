@@ -1,0 +1,33 @@
+{
+  "customers_missing_age": 300,
+  "customers_missing_city": 250,
+  "customers_missing_employment": 200,
+  "customers_missing_credit_score": 350,
+  "customers_city_inconsistencies": 250,
+  "income_exact_duplicates": 180,
+  "income_source_casing_issues": 750,
+  "budgets_missing_savings_target": 1204,
+  "budgets_exact_duplicates": 140,
+  "transactions_missing_payment_method": 3920,
+  "transactions_missing_merchant": 3207,
+  "transactions_payment_casing_issues": 3600,
+  "transactions_mixed_date_formats": 2673,
+  "transactions_negative_amount_errors": 380,
+  "transactions_zero_amount_errors": 120,
+  "transactions_impossible_magnitude_errors": 85,
+  "transactions_out_of_range_date_errors": 80,
+  "transactions_orphan_fk_errors": 90,
+  "transactions_exact_duplicates": 1200,
+  "transactions_near_duplicates": 720,
+  "genuine_high_value_outliers_embedded": 327,
+  "raw_row_counts": {
+    "customer_segments": 5,
+    "expense_categories": 10,
+    "customers": 10000,
+    "income_records": 46489,
+    "monthly_budgets": 40287,
+    "transactions": 180881
+  },
+  "is_synthetic": true,
+  "random_seed": 42
+}

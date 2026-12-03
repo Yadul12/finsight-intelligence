@@ -1,0 +1,23 @@
+{
+  "engine_type": "duckdb",
+  "postgres_ddl_syntax_valid": true,
+  "loaded_counts": {
+    "customer_segments": 5,
+    "expense_categories": 10,
+    "customers": 10000,
+    "income_records": 46309,
+    "monthly_budgets": 40147,
+    "transactions": 178204
+  },
+  "integrity_checks": {
+    "orphan_customer_segments": 0,
+    "orphan_income_customers": 0,
+    "orphan_budget_customers": 0,
+    "orphan_txn_customers": 0,
+    "orphan_txn_categories": 0,
+    "negative_or_zero_txns": 0,
+    "view_enriched_txn_rows": 178204,
+    "view_monthly_summary_rows": 40147
+  },
+  "all_fk_checks_zero_orphans": true
+}

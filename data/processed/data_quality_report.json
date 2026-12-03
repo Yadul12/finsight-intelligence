@@ -1,0 +1,138 @@
+{
+  "is_synthetic": true,
+  "pipeline_status": "PASSED",
+  "referential_integrity_checks": {
+    "customers_to_segments_valid": true,
+    "income_to_customers_valid": true,
+    "budgets_to_customers_valid": true,
+    "transactions_to_customers_valid": true,
+    "transactions_to_categories_valid": true,
+    "pk_customers_unique": true,
+    "pk_transactions_unique": true,
+    "pk_income_unique": true,
+    "pk_budgets_unique": true,
+    "uq_budget_customer_month": true
+  },
+  "tables": {
+    "customer_segments": {
+      "raw_rows": 5,
+      "clean_rows": 5
+    },
+    "expense_categories": {
+      "raw_rows": 10,
+      "clean_rows": 10
+    },
+    "customers": {
+      "raw_rows": 10000,
+      "exact_duplicates_removed": 0,
+      "missing_before": {
+        "age": 300,
+        "city": 250,
+        "employment_type": 200,
+        "credit_score": 350
+      },
+      "city_standardized_count": 248,
+      "clean_rows": 10000,
+      "missing_after": {},
+      "imputation_methods": {
+        "age": "Segment-stratified median (preserves demographic profiles across segments)",
+        "credit_score": "Segment-stratified median (avoids distorting risk tiers)",
+        "employment_type": "Segment-stratified mode",
+        "city": "Region-stratified mode after trimming/typo canonicalization"
+      }
+    },
+    "income_records": {
+      "raw_rows": 46489,
+      "missing_before": {},
+      "exact_duplicates_removed": 180,
+      "income_source_standardized_count": 744,
+      "clean_rows": 46309,
+      "missing_after": {}
+    },
+    "monthly_budgets": {
+      "raw_rows": 40287,
+      "missing_before": {
+        "savings_target_amount": 1209
+      },
+      "duplicates_removed": 140,
+      "savings_target_imputed_count": 1204,
+      "clean_rows": 40147,
+      "missing_after": {}
+    },
+    "transactions": {
+      "raw_rows": 180881,
+      "missing_before": {
+        "payment_method": 3981,
+        "merchant_name": 3237
+      },
+      "quarantined_exact_duplicate_id": 1200,
+      "mixed_date_formats_standardized": 2692,
+      "quarantined_out_of_range_date": 80,
+      "quarantined_orphan_foreign_key": 90,
+      "payment_method_standardized_count": 3625,
+      "payment_method_imputed_count": 3947,
+      "merchant_name_imputed_count": 3216,
+      "quarantined_negative_amount_error": 380,
+      "quarantined_zero_amount_error": 120,
+      "quarantined_impossible_magnitude_error": 87,
+      "quarantined_near_duplicate_gateway_post": 720,
+      "clean_rows": 178204,
+      "total_quarantined_rows": 2677,
+      "genuine_high_value_retained_count": 3335,
+      "genuine_high_value_retained_total_usd": 9331236.34,
+      "genuine_high_value_by_category": {
+        "Dining & Coffee": {
+          "count": 718,
+          "mean_amount": 1974.22,
+          "max_amount": 3835.0
+        },
+        "Education & Personal Growth": {
+          "count": 261,
+          "mean_amount": 3087.9,
+          "max_amount": 5373.55
+        },
+        "Entertainment & Subscriptions": {
+          "count": 451,
+          "mean_amount": 1585.32,
+          "max_amount": 3438.32
+        },
+        "Groceries": {
+          "count": 84,
+          "mean_amount": 2305.01,
+          "max_amount": 3012.66
+        },
+        "Healthcare & Insurance": {
+          "count": 225,
+          "mean_amount": 3237.01,
+          "max_amount": 6541.67
+        },
+        "Housing & Rent": {
+          "count": 156,
+          "mean_amount": 5651.76,
+          "max_amount": 8407.43
+        },
+        "Shopping & Retail": {
+          "count": 574,
+          "mean_amount": 3457.33,
+          "max_amount": 8407.97
+        },
+        "Transportation": {
+          "count": 182,
+          "mean_amount": 2078.84,
+          "max_amount": 3435.06
+        },
+        "Travel & Leisure": {
+          "count": 394,
+          "mean_amount": 4644.12,
+          "max_amount": 9470.51
+        },
+        "Utilities & Bills": {
+          "count": 290,
+          "mean_amount": 1367.45,
+          "max_amount": 3340.27
+        }
+      },
+      "missing_after": {}
+    }
+  }
+}

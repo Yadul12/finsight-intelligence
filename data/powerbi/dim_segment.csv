@@ -1,0 +1,6 @@
+segment_id,segment_name,description,income_tier,target_savings_rate_pct,risk_profile,is_synthetic
+SEG-01,Affluent Wealth Builders,"High-income earners with disciplined saving habits, automated investments, and high digital engagement.",High,30.0,Low,True
+SEG-02,Disciplined Professionals,Upper-middle income salaried professionals maintaining consistent monthly budgets and steady savings.,Upper-Middle,22.0,Low,True
+SEG-03,Budget-Conscious Families,"Family households prioritizing essentials (housing, groceries, healthcare, education) with moderate savings.",Middle,16.0,Moderate,True
+SEG-04,Young Urban Spenders,"Early-career metro customers with strong discretionary spending across dining, retail, and travel.",Lower-Middle,12.0,Elevated,True
+SEG-05,Cash-Flow Stretched,Entry-level or variable-income customers facing high essential-cost burdens and frequent budget overruns.,Low,8.0,High,True

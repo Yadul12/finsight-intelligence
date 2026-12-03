@@ -1,0 +1,12 @@
+kpi_name,sql_value
+total_income,241396942.61
+total_expenditure,195535783.18
+total_savings,45861159.43
+savings_rate_pct,19.0
+total_transactions,178204.0
+avg_transaction_value,1097.26
+avg_monthly_spending_growth_pct,8.55
+avg_monthly_active_customers,3345.6
+m1_customer_retention_pct,80.12
+avg_budget_utilisation_pct,107.01
+weighted_budget_utilisation_pct,105.1

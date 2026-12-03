@@ -1,0 +1,295 @@
+/* ============================================================================
+   FinSight — Personal Finance & Money Management Intelligence
+   Complete Power BI DAX Measure Library (Validated Against sql/03_kpi_validation.sql)
+   Dataset: Synthetic FY 2025 Portfolio (10,000 Customers | 178,204 Clean Txns)
+   Model:   Star Schema (dim_date, dim_customer, dim_segment, dim_category,
+            dim_payment_method, fact_transactions, fact_income, fact_budgets)
+   Note:    No .pbix binary is shipped; load CSVs from data/powerbi/ into
+            Power BI Desktop following powerbi/PowerBI_Implementation_Guide.md.
+   ============================================================================ */
+
+-- ============================================================================
+-- 1. CORE FINANCIAL FLOW KPIs (Mandatory #1 - #5)
+-- ============================================================================
+
+-- KPI 1: Total Income
+-- SQL Benchmark (FY 2025): $241,396,942.61
+Total Income =
+SUM ( fact_income[net_amount] )
+
+-- Total Gross Income (Supplementary)
+Total Gross Income =
+SUM ( fact_income[gross_amount] )
+
+-- KPI 2: Total Expenditure
+-- SQL Benchmark (FY 2025): $195,535,783.18
+Total Expenditure =
+SUM ( fact_transactions[amount] )
+
+-- KPI 3: Total Savings
+-- SQL Benchmark (FY 2025): $45,861,159.43
+Total Savings =
+[Total Income] - [Total Expenditure]
+
+-- KPI 4: Savings Rate (%)
+-- SQL Benchmark (FY 2025): 19.00%
+Savings Rate % =
+DIVIDE ( [Total Savings], [Total Income], 0 )
+
+-- Transaction Count
+Total Transactions =
+COUNTROWS ( fact_transactions )
+
+-- KPI 5: Average Transaction Value
+-- SQL Benchmark (FY 2025): $1,097.26
+Average Transaction Value =
+DIVIDE ( [Total Expenditure], [Total Transactions], 0 )
+
+-- ============================================================================
+-- 2. TIME INTELLIGENCE & MONTHLY GROWTH (Mandatory #6)
+-- ============================================================================
+
+-- Prior Month Expenditure (requires dim_date marked as Date Table on [full_date])
+Prior Month Expenditure =
+CALCULATE (
+    [Total Expenditure],
+    DATEADD ( dim_date[full_date], -1, MONTH )
+)
+
+-- KPI 6: Monthly Spending Growth % (MoM)
+-- SQL Benchmark (Avg Feb-Dec MoM): +8.55%
+Monthly Spending Growth % =
+VAR CurrentSpend = [Total Expenditure]
+VAR PrevSpend    = [Prior Month Expenditure]
+RETURN
+    IF (
+        NOT ISBLANK ( PrevSpend ) && PrevSpend > 0,
+        DIVIDE ( CurrentSpend - PrevSpend, PrevSpend ),
+        BLANK ()
+    )
+
+-- Average Monthly Spending Growth % across selected months (for KPI Card)
+Avg Monthly Spending Growth % =
+AVERAGEX (
+    FILTER (
+        VALUES ( dim_date[year_month] ),
+        NOT ISBLANK ( [Monthly Spending Growth %] )
+    ),
+    [Monthly Spending Growth %]
+)
+
+-- YTD Cumulative Running Totals
+YTD Cumulative Income =
+TOTALYTD ( [Total Income], dim_date[full_date] )
+
+YTD Cumulative Expenditure =
+TOTALYTD ( [Total Expenditure], dim_date[full_date] )
+
+YTD Cumulative Savings =
+TOTALYTD ( [Total Savings], dim_date[full_date] )
+
+-- Rolling 3-Month Savings Rate (for Declining Savings Rate Detection)
+Rolling 3M Savings Rate % =
+VAR EndDate = MAX ( dim_date[full_date] )
+VAR Inc3M =
+    CALCULATE (
+        [Total Income],
+        DATESINPERIOD ( dim_date[full_date], EndDate, -3, MONTH )
+    )
+VAR Exp3M =
+    CALCULATE (
+        [Total Expenditure],
+        DATESINPERIOD ( dim_date[full_date], EndDate, -3, MONTH )
+    )
+RETURN
+    DIVIDE ( Inc3M - Exp3M, Inc3M, BLANK () )
+
+-- ============================================================================
+-- 3. CATEGORY & BEHAVIOURAL SPENDING KPIs (Mandatory #7)
+-- ============================================================================
+
+-- KPI 7: Category-Wise Spending (respects category slicer / visual axis)
+Category Spending =
+[Total Expenditure]
+
+Category Share of Spend % =
+DIVIDE (
+    [Total Expenditure],
+    CALCULATE ( [Total Expenditure], ALLSELECTED ( dim_category ) ),
+    0
+)
+
+Category Share of Income % =
+DIVIDE (
+    [Total Expenditure],
+    CALCULATE ( [Total Income], REMOVEFILTERS ( dim_category ) ),
+    0
+)
+
+Essential Expenditure =
+CALCULATE (
+    [Total Expenditure],
+    dim_category[category_group] = "Essential"
+)
+
+Discretionary Expenditure =
+CALCULATE (
+    [Total Expenditure],
+    dim_category[category_group] = "Discretionary"
+)
+
+Discretionary Share of Spend % =
+DIVIDE ( [Discretionary Expenditure], [Total Expenditure], 0 )
+
+Weekend Spend Share % =
+DIVIDE (
+    CALCULATE ( [Total Expenditure], fact_transactions[is_weekend] = TRUE () ),
+    [Total Expenditure],
+    0
+)
+
+Retained High-Value Legit Spend =
+CALCULATE (
+    [Total Expenditure],
+    fact_transactions[is_high_value_legit] = TRUE ()
+)
+
+Retained High-Value Legit Txns =
+CALCULATE (
+    [Total Transactions],
+    fact_transactions[is_high_value_legit] = TRUE ()
+)
+
+-- ============================================================================
+-- 4. ENGAGEMENT & COHORT RETENTION KPIs (Mandatory #8 - #9)
+-- ============================================================================
+
+-- KPI 8: Monthly Active Customers (for month-grain visual)
+Monthly Active Customers =
+DISTINCTCOUNT ( fact_transactions[customer_id] )
+
+-- Average Monthly Active Customers across months (for FY 2025 KPI Card)
+-- SQL Benchmark (FY 2025): 3,345.6
+Avg Monthly Active Customers =
+AVERAGEX (
+    VALUES ( dim_date[year_month] ),
+    [Monthly Active Customers]
+)
+
+-- KPI 9: Month-1 Acquisition Cohort Retention % (Jan-Nov 2025 Cohorts)
+-- SQL Benchmark (FY 2025): 80.12%
+M1 Cohort Retention % =
+VAR EligibleCusts =
+    CALCULATETABLE (
+        VALUES ( dim_customer[customer_id] ),
+        dim_customer[signup_date] >= DATE ( 2025, 1, 1 ),
+        dim_customer[signup_date] <= DATE ( 2025, 11, 30 )
+    )
+VAR CustWithM0M1 =
+    ADDCOLUMNS (
+        EligibleCusts,
+        "@CohortMonth",
+            EOMONTH ( LOOKUPVALUE ( dim_customer[signup_date], dim_customer[customer_id], [customer_id] ), -1 ) + 1,
+        "@ActiveM0",
+            VAR cm = EOMONTH ( LOOKUPVALUE ( dim_customer[signup_date], dim_customer[customer_id], [customer_id] ), -1 ) + 1
+            RETURN
+                IF (
+                    CALCULATE (
+                        COUNTROWS ( fact_transactions ),
+                        REMOVEFILTERS ( dim_date ),
+                        dim_date[month_start_date] = FORMAT ( cm, "yyyy-mm-dd" )
+                    ) > 0,
+                    1,
+                    0
+                ),
+        "@ActiveM1",
+            VAR cm1 = EOMONTH ( LOOKUPVALUE ( dim_customer[signup_date], dim_customer[customer_id], [customer_id] ), 0 ) + 1
+            RETURN
+                IF (
+                    CALCULATE (
+                        COUNTROWS ( fact_transactions ),
+                        REMOVEFILTERS ( dim_date ),
+                        dim_date[month_start_date] = FORMAT ( cm1, "yyyy-mm-dd" )
+                    ) > 0,
+                    1,
+                    0
+                )
+    )
+VAR M0Users = SUMX ( CustWithM0M1, [@ActiveM0] )
+VAR M1Users = SUMX ( CustWithM0M1, [@ActiveM1] )
+RETURN
+    DIVIDE ( M1Users, M0Users, 0 )
+
+-- Month-over-Month Repeat Active Retention % (for active month trend line)
+MoM Repeat Customer Retention % =
+VAR CurrentUsers = VALUES ( fact_transactions[customer_id] )
+VAR PrevUsers =
+    CALCULATETABLE (
+        VALUES ( fact_transactions[customer_id] ),
+        DATEADD ( dim_date[full_date], -1, MONTH )
+    )
+VAR RetainedUsers = COUNTROWS ( INTERSECT ( CurrentUsers, PrevUsers ) )
+RETURN
+    DIVIDE ( RetainedUsers, COUNTROWS ( PrevUsers ), BLANK () )
+
+-- ============================================================================
+-- 5. BUDGET UTILISATION & TARGET ACHIEVEMENT (Mandatory #10)
+-- ============================================================================
+
+Total Monthly Budget =
+SUM ( fact_budgets[total_budget_limit] )
+
+Total Savings Target =
+SUM ( fact_budgets[savings_target_amount] )
+
+-- Weighted Budget Utilisation %
+-- SQL Benchmark (FY 2025): 105.10%
+Weighted Budget Utilisation % =
+DIVIDE ( [Total Expenditure], [Total Monthly Budget], 0 )
+
+-- KPI 10: Average Budget Utilisation % (Unweighted Customer-Month Mean)
+-- SQL Benchmark (FY 2025): 107.01%
+Average Budget Utilisation % =
+AVERAGEX (
+    fact_budgets,
+    VAR cid = fact_budgets[customer_id]
+    VAR dkey = fact_budgets[date_key]
+    VAR lim = fact_budgets[total_budget_limit]
+    VAR spend_cm =
+        CALCULATE (
+            SUM ( fact_transactions[amount] ),
+            REMOVEFILTERS ( dim_date ),
+            fact_transactions[customer_id] = cid,
+            fact_transactions[month_date_key] = dkey
+        )
+    RETURN
+        IF ( lim > 0, DIVIDE ( COALESCE ( spend_cm, 0 ), lim ), BLANK () )
+)
+
+Budget Variance ($) =
+[Total Expenditure] - [Total Monthly Budget]
+
+Savings Target Attainment % =
+DIVIDE ( [Total Savings], [Total Savings Target], 0 )
+
+Over-Budget Customer-Months % =
+VAR TotalBudgetRows = COUNTROWS ( fact_budgets )
+VAR OverRows =
+    COUNTROWS (
+        FILTER (
+            fact_budgets,
+            VAR cid = fact_budgets[customer_id]
+            VAR dkey = fact_budgets[date_key]
+            VAR spend_cm =
+                CALCULATE (
+                    SUM ( fact_transactions[amount] ),
+                    REMOVEFILTERS ( dim_date ),
+                    fact_transactions[customer_id] = cid,
+                    fact_transactions[month_date_key] = dkey
+                )
+            RETURN
+                spend_cm > fact_budgets[total_budget_limit]
+        )
+    )
+RETURN
+    DIVIDE ( OverRows, TotalBudgetRows, 0 )

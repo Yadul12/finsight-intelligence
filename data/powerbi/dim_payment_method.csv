@@ -1,0 +1,7 @@
+payment_method_id,payment_method,payment_rail_group
+PM-01,Auto-Debit,Automated Recurring
+PM-02,Bank Transfer,Direct Deposit Account
+PM-03,Cash,Physical Cash
+PM-04,Credit Card,Credit Line
+PM-05,Debit Card,Direct Deposit Account
+PM-06,Digital Wallet,Digital / Mobile
