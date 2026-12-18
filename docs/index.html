@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinSight — Personal Finance &amp; Money Management Intelligence Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/workbench.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <span class="brand-eyebrow">Personal Finance &amp; Behavioural Intelligence • Static Analytical Workbench</span>
+        <h1 class="brand-title">FinSight — Cash Flow, Behavioural Clustering, Budgets &amp; Cohort Retention</h1>
+        <p class="brand-subtitle">FY 2025 personal finance analytics reconciled across 178,204 clean transactions, 46,309 income records &amp; 32 SQL queries</p>
+      </div>
+      <div class="header-meta">
+        <span class="pill pill-accent" id="pill-horizon">Horizon: FY 2025 (Jan–Dec)</span>
+        <span class="pill" id="pill-built">Snapshot Built: —</span>
+        <span class="pill pill-warn">Synthetic Demonstration Data</span>
+        <button class="btn" id="btn-glossary" type="button">Metric Definitions</button>
+        <div class="dropdown" id="export-dropdown">
+          <button class="btn btn-primary" id="btn-export-toggle" type="button">Export Reports ▾</button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item" data-export="kpi-csv" type="button">Filtered KPI Summary (CSV)</button>
+            <button class="dropdown-item" data-export="categories-csv" type="button">Category Spend Pareto (CSV)</button>
+            <button class="dropdown-item" data-export="cohorts-csv" type="button">2025 Cohort Retention Matrix (CSV)</button>
+            <button class="dropdown-item" data-export="exec-md" type="button">Executive Business Report (Markdown)</button>
+            <button class="dropdown-item" data-export="meth-md" type="button">Methodology &amp; DQ Governance (Markdown)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="provenance-bar">
+    <div class="provenance-inner">
+      <div><strong>Data Provenance:</strong> Static pre-computed analytical snapshot (no server/DuckDB runtime required). All 10,000 customer profiles &amp; FY 2025 cash-flow records are 100% synthetic (<code>seed=42</code>). Correlation is never reported as causation.</div>
+      <div><a href="https://github.com/Yadul12/finsight-intelligence" target="_blank" rel="noopener">GitHub Repository ↗</a></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Persistent Global Filter Bar -->
+    <section class="filter-bar" aria-label="Portfolio Filters">
+      <div class="filter-group">
+        <label for="flt-start-month">Month From</label>
+        <select id="flt-start-month" class="filter-select"></select>
+      </div>
+      <div class="filter-group">
+        <label for="flt-end-month">Month To</label>
+        <select id="flt-end-month" class="filter-select"></select>
+      </div>
+      <div class="filter-group">
+        <label for="flt-segment">Customer Segment</label>
+        <select id="flt-segment" class="filter-select"></select>
+      </div>
+      <div class="filter-group">
+        <label for="flt-region">Region</label>
+        <select id="flt-region" class="filter-select"></select>
+      </div>
+      <div class="filter-group">
+        <label for="flt-catgroup">Expenditure Type</label>
+        <select id="flt-catgroup" class="filter-select"></select>
+      </div>
+      <div class="filter-status">
+        <span class="slice-badge" id="active-slice-badge">178,204 txns</span>
+        <button class="btn" id="btn-reset-filters" type="button">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- Dynamic KPI Strip -->
+    <section class="kpi-grid" id="kpi-strip"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Workbench Sections">
+      <button class="tab-btn active" data-tab="overview" role="tab">A. Executive Financial Overview</button>
+      <button class="tab-btn" data-tab="income-expense" role="tab">B. Income &amp; Expenditure</button>
+      <button class="tab-btn" data-tab="behaviour" role="tab">C. Customer Behaviour</button>
+      <button class="tab-btn" data-tab="budgets" role="tab">D. Budget &amp; Savings Intelligence</button>
+      <button class="tab-btn" data-tab="cohorts" role="tab">E. Cohort &amp; Retention Analysis</button>
+      <button class="tab-btn" data-tab="insights" role="tab">F. Business Recommendations</button>
+    </nav>
+
+    <!-- TAB A: Executive Financial Overview -->
+    <section class="tab-panel active" id="panel-overview">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Monthly Net Income, Expenditure &amp; Savings Rate</h2>
+              <p class="card-subtitle">Click any month bar to isolate that month across the KPI strip; note Q4 savings compression</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-ov-cashflow"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Customer Segment Financial Discipline</h2>
+              <p class="card-subtitle">Click any segment bar to filter the dashboard to that customer segment</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-ov-segments"></canvas></div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Essential vs. Discretionary vs. Financial Investment Mix</h2>
+              <p class="card-subtitle">Monthly composition of household cash outflows</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-ov-exptype"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Monthly Active Customers &amp; Regional Spend</h2>
+              <p class="card-subtitle">Engagement growth alongside geographic portfolio footprint</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-ov-mac"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB B: Income & Expenditure -->
+    <section class="tab-panel" id="panel-income-expense">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Income Streams Breakdown (Net vs. Gross)</h2>
+              <p class="card-subtitle">46,309 cleaned income records across 5 household earning sources</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-ie-income"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Expense Category Pareto Concentration (10 Categories)</h2>
+              <p class="card-subtitle">Housing &amp; Rent absorbs 34.48% of spend; top 6 categories account for 80.60%</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-ie-categories"></canvas></div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Payment Rail Share &amp; Discretionary Concentration</h2>
+              <p class="card-subtitle">Credit Card drives 51.89% discretionary share vs Bank Transfer at 3.68%</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-ie-rails"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">YTD Cumulative Cash-Flow Trajectory</h2>
+              <p class="card-subtitle">Cumulative net income, expenditure &amp; retained household savings</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-ie-ytd"></canvas></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Expense Category Pareto &amp; Weekend Concentration Table</h2>
+          </div>
+          <div class="table-toolbar">
+            <input type="search" class="table-search" id="search-cat-table" placeholder="Search categories..." />
+            <button class="btn" data-table-csv="categories" type="button">Download CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll" id="table-categories"></div>
+      </article>
+    </section>
+
+    <!-- TAB C: Customer Behaviour -->
+    <section class="tab-panel" id="panel-behaviour">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Weekend Impulse Spending Index (vs. 28.57% Calendar Baseline)</h2>
+              <p class="card-subtitle">Entertainment (54.33%) &amp; Dining (54.06%) exhibit ~1.9× weekend concentration</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-beh-weekend"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">K-Means Behavioural Clusters (PCA 2D Projection)</h2>
+              <p class="card-subtitle" id="pca-subtitle">Standardized 6-feature clustering across active customers (anonymized sample)</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-beh-pca"></canvas></div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Feature Adoption vs. Savings Rate (Correlation ≠ Causation)</h2>
+              <p class="card-subtitle">Budget Alerts &amp; Auto-Save adopters save more, largely due to self-selection</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-beh-features"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Employment Type Income Volatility &amp; Savings Dispersion</h2>
+              <p class="card-subtitle">Mean monthly income CV (%) vs savings rate stability</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-beh-employment"></canvas></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">K-Means Behavioural Cluster Profiles</h2>
+          </div>
+          <button class="btn" data-table-csv="clusters" type="button">Download CSV</button>
+        </div>
+        <div class="table-scroll" id="table-clusters"></div>
+      </article>
+    </section>
+
+    <!-- TAB D: Budget & Savings Intelligence -->
+    <section class="tab-panel" id="panel-budgets">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Essential vs. Discretionary Budget Utilisation by Segment</h2>
+              <p class="card-subtitle">Young Urban Spenders breach discretionary (114.5%); Cash-Flow Stretched breach essentials (125.8%)</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-bud-attribution"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">H1 vs. H2 2025 Savings Rate Erosion Diagnostic</h2>
+              <p class="card-subtitle">Lifestyle creep &amp; Q4 demand compressed savings rates across every segment</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-bud-erosion"></canvas></div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Multi-Signal Financial Stress Score Distribution (0–4)</h2>
+              <p class="card-subtitle">Signals: Housing &gt;35%, Budget Util &gt;100%, Savings &lt;8%, Credit Score &lt;660</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-bud-stress"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Declining Savings Severity (Rolling 3m Shift vs. Baseline)</h2>
+              <p class="card-subtitle">Multi-month active customers stratified by savings velocity shift</p>
+            </div>
+          </div>
+          <div class="chart-wrap short"><canvas id="chart-bud-severity"></canvas></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Segment Budget Adherence, Discipline Score &amp; Savings Summary</h2>
+          </div>
+          <button class="btn" data-table-csv="segments" type="button">Download CSV</button>
+        </div>
+        <div class="table-scroll" id="table-segments"></div>
+      </article>
+    </section>
+
+    <!-- TAB E: Cohort & Retention Analysis -->
+    <section class="tab-panel" id="panel-cohorts">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Lifecycle Survival Curves (Month 0–9)</h2>
+              <p class="card-subtitle">Toggle between customer segments and Budget Alerts feature adoption</p>
+            </div>
+            <div class="seg-group" id="seg-retention-mode">
+              <button class="seg-btn active" data-mode="segment" type="button">By Segment</button>
+              <button class="seg-btn" data-mode="alerts" type="button">By Budget Alerts</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-coh-curves"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">MAU Growth Accounting (New, Retained &amp; Reactivated)</h2>
+              <p class="card-subtitle">Monthly decomposition of active customer base and repeat retention rate</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-coh-mau"></canvas></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">2025 Monthly Acquisition Cohort Retention Matrix (% Active M0–M11)</h2>
+            <p class="card-subtitle">Month-1 retention averages 80.12%, stabilizing near ~50–60% in mature months</p>
+          </div>
+          <button class="btn" data-table-csv="cohorts" type="button">Download CSV</button>
+        </div>
+        <div class="table-scroll" id="table-cohorts"></div>
+      </article>
+    </section>
+
+    <!-- TAB F: Business Recommendations -->
+    <section class="tab-panel" id="panel-insights">
+      <div class="callout callout-warn">
+        <strong>Correlation vs. Causation Governance:</strong> Observational relationships in FY 2025 synthetic data (e.g., +16.98 pp raw savings gap between Budget Alert/Auto-Save adopters vs non-adopters, or credit card discretionary share) are subject to <strong>self-selection &amp; income confounding</strong>. Every recommendation pairs with a randomized A/B test or Difference-in-Differences evaluation protocol.
+      </div>
+
+      <div class="table-toolbar">
+        <input type="search" class="table-search" id="search-insights" placeholder="Search 12 findings (e.g., Housing, Weekend, Retention, Stress)..." style="min-width: 320px;" />
+        <button class="btn" data-export="exec-md" type="button">Download Executive Report (.md)</button>
+      </div>
+
+      <div class="insight-grid" id="insights-grid"></div>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Data Quality Quarantine &amp; Exploratory Notebook Figures</h2>
+            <p class="card-subtitle">2,677 true data defects quarantined while retaining 3,335 legitimate high-value transactions ($9.33M)</p>
+          </div>
+        </div>
+        <div id="dq-summary-box"></div>
+        <div class="figure-grid" id="figures-gallery"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>FinSight</strong> — Personal Finance &amp; Money Management Intelligence • Static Snapshot Architecture (GitHub Pages)</div>
+    <div id="footer-meta">FY 2025 (2025-01-01 to 2025-12-31) • 100% Synthetic Dataset</div>
+  </footer>
+
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="card-title" id="modal-title">Metric Definitions</h3>
+        <button class="modal-close" id="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./assets/js/workbench.js"></script>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # FinSight — Personal Finance & Money Management Intelligence Platform
 
+[![Live Static Workbench (GitHub Pages)](https://img.shields.io/badge/Static_Workbench-GitHub_Pages-14B8A6?style=flat-square&logo=github)](https://yadul12.github.io/finsight-intelligence/)
+
+> **Permanent Static Workbench (GitHub Pages):** https://yadul12.github.io/finsight-intelligence/ *(Pre-computed static HTML/Chart.js/JSON snapshot built via `build_static_site.py` & GitHub Actions — zero backend required)*
+
 > **Senior Fintech Analytics Portfolio Project** · End-to-End Personal Finance Intelligence spanning PostgreSQL & 32 Analytical SQL Queries, Python Data Science & Behavioral Clustering, Verified Multi-Tab Excel Financial Modeling, Power BI Star-Schema & DAX Architecture, and an 8-Page Interactive Streamlit Application.
 
 > **SYNTHETIC DATASET DISCLOSURE:** All 10,000 customer profiles, 180,881 raw transactions (178,204 clean), 46,309 income records, and 40,147 monthly budgets in this repository are **100% synthetic** (`seed=42`, `is_synthetic=TRUE`). Simulated outputs demonstrate production fintech analytics methodology and must never be presented as real customer behavior.
