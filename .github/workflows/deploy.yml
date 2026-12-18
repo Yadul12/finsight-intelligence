@@ -32,7 +32,7 @@ jobs:
       - name: Install minimal static-build & test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --no-cache-dir pandas numpy scikit-learn scipy openpyxl duckdb sqlalchemy sqlglot python-dotenv pytest
+          pip install --no-cache-dir -r requirements-deploy.txt pytest
 
       - name: Hydrate local DuckDB warehouse for SQL reconciliation tests
         run: |
@@ -40,7 +40,7 @@ jobs:
 
       - name: Run offline verification tests
         run: |
-          pytest -v tests/test_finsight_suite.py tests/test_static_site.py -k "not streamlit"
+          python -m pytest -v tests/test_finsight_suite.py tests/test_static_site.py -k "not streamlit"
 
       - name: Build static workbench in docs/
         run: python build_static_site.py
